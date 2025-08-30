@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Placar de Truco</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      margin: 0; 
+      text-align: center; 
+      background: linear-gradient(135deg, #f0f4f8 0%, #e0e7ff 100%);
+      color: #333;
+      min-height: 100vh;
+      padding: 10px 0 20px 0;
+    }
+    
+    body.dark-mode {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #e0e0e0;
+    }
+    
+    .container {
+      width: 95%;
+      max-width: 1000px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .dark-mode .container {
+      background-color: #0f3460;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    h1 { 
+      color: #2c3e50; 
+      margin-bottom: 10px;
+      font-size: 1.8rem;
+    }
+    
+    .dark-mode h1 {
+      color: #e0e0e0;
+    }
+    
+    h2 { 
+      color: #34495e; 
+      margin-top: 20px;
+      margin-bottom: 12px;
+      font-size: 1.4rem;
+    }
+    
+    .dark-mode h2 {
+      color: #e0e0e0;
+    }
+    
+    h3 {
+      color: #34495e;
+      font-size: 1.2rem;
+      margin: 10px 0;
+    }
+    
+    .dark-mode h3 {
+      color: #e0e0e0;
+    }
+    
+    .page-title {
+      font-size: 2rem;
+      color: #2c3e50;
+      margin: 10px 0;
+    }
+    
+    .dark-mode .page-title {
+      color: #e0e0e0;
+    }
+    
+    table { 
+      width: 100%; 
+      margin: 15px auto; 
+      border-collapse: collapse; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.9rem;
+      background-color: white;
+    }
+    
+    .dark-mode table {
+      background-color: #0f3460;
+    }
+    
+    th, td { 
+      border: 1px solid #ddd; 
+      padding: 10px 5px; 
+      text-align: center;
+    }
+    
+    .dark-mode th, .dark-mode td {
+      border-color: #533483;
+    }
+    
+    th { 
+      background-color: #4a6fc0; 
+      color: white;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    
+    .dark-mode th {
+      background-color: #533483;
+    }
+    
+    td:nth-child(4) {
+      font-size: 1rem;
+      font-weight: normal;
+    }
+    
+    td:nth-child(5) {
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+    
+    .winner { 
+      background-color: #e6f7e6 !important;
+      font-weight: bold;
+    }
+    
+    .dark-mode .winner {
+      background-color: #27ae60 !important;
+    }
+    
+    .loser { 
+      background-color: #ffe6e6 !important;
+      font-weight: bold;
+    }
+    
+    .dark-mode .loser {
+      background-color: #c0392b !important;
+    }
+    
+    .warning { 
+      background-color: #fff0e6 !important;
+      font-weight: bold;
+    }
+    
+    .dark-mode .warning {
+      background-color: #d35400 !important;
+    }
+    
+    .win-btn {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin: 8px;
+    }
+    
+    .win-btn:hover {
+      background: linear-gradient(135deg, #27ae60, #219653);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .loss-btn {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin: 8px;
+    }
+    
+    .loss-btn:hover {
+      background: linear-gradient(135deg, #c0392b, #a93226);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    button { 
+      padding: 10px 14px; 
+      margin: 6px; 
+      color: white; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-weight: 500;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+    }
+    
+    button:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    input, select { 
+      padding: 10px; 
+      margin: 8px 4px; 
+      width: calc(33.33% - 8px); 
+      border-radius: 6px; 
+      border: 1px solid #ccc; 
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease;
+    }
+    
+    input:focus, select:focus {
+      border-color: #4a6fc0;
+      outline: none;
+    }
+    
+    .dark-mode input, .dark-mode select {
+      background-color: #1a1a2e;
+      color: #e0e0e0;
+      border-color: #533483;
+    }
+    
+    .dark-mode input:focus, .dark-mode select:focus {
+      border-color: #7f8ff4;
+    }
+    
+    #historySection {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .dark-mode #historySection {
+      background-color: #0f3460;
+    }
+    
+    #historyList { 
+      list-style: none; 
+      padding: 0; 
+      text-align: left; 
+      width: 100%; 
+      margin: 15px auto; 
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+    }
+    
+    #historyList li { 
+      padding: 10px 12px; 
+      border-bottom: 1px solid #eee; 
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.2s ease;
+    }
+    
+    .dark-mode #historyList li {
+      border-bottom: 1px solid #533483;
+    }
+    
+    #historyList li:hover {
+      background-color: #e8ecef;
+    }
+    
+    .dark-mode #historyList li:hover {
+      background-color: #1a2a44;
+    }
+    
+    #historyList li:nth-child(odd) {
+      background-color: #f0f2f5;
+    }
+    
+    .dark-mode #historyList li:nth-child(odd) {
+      background-color: #16213e;
+    }
+    
+    #chartSection {
+      display: none;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .dark-mode #chartSection {
+      background-color: #0f3460;
+    }
+    
+    #performanceChart {
+      max-height: 300px;
+    }
+    
+    .toast { 
+      position: fixed; 
+      bottom: 20px; 
+      left: 50%; 
+      transform: translateX(-50%); 
+      padding: 12px 24px; 
+      border-radius: 8px; 
+      z-index: 1000; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      font-size: 0.95rem;
+      max-width: 90%;
+      transition: opacity 0.3s ease;
+    }
+    
+    .toast.success {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: white;
+    }
+    
+    .toast.error {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: white;
+    }
+    
+    .add-player-section {
+      display: none;
+      margin: 15px 0;
+      padding: 15px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .dark-mode .add-player-section {
+      background-color: #0f3460;
+    }
+    
+    .add-btn {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      width: 100%;
+      margin: 5px 0;
+    }
+    
+    .add-btn:hover {
+      background: linear-gradient(135deg, #27ae60, #219653);
+    }
+    
+    .cancel-btn {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      width: 100%;
+      margin: 5px 0;
+    }
+    
+    .cancel-btn:hover {
+      background: linear-gradient(135deg, #c0392b, #a93226);
+    }
+    
+    .hamburger-menu {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      z-index: 1001;
+    }
+    
+    .menu-btn {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #4a6fc0, #3a5ca9);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+    
+    .menu-btn:hover {
+      background: linear-gradient(135deg, #3a5ca9, #2f4c8a);
+      transform: scale(1.05);
+    }
+    
+    .menu-btn i {
+      color: white;
+      font-size: 22px;
+    }
+    
+    .menu-content {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      width: 180px;
+      overflow: hidden;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .dark-mode .menu-content {
+      background-color: #0f3460;
+    }
+    
+    .menu-content.show {
+      display: block;
+    }
+    
+    .menu-content button {
+      width: 100%;
+      border-radius: 0;
+      margin: 0;
+      text-align: left;
+      padding: 12px 15px;
+      background-color: white;
+      color: #333;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    
+    .dark-mode .menu-content button {
+      background-color: #0f3460;
+      color: #e0e0e0;
+      border-bottom: 1px solid #533483;
+    }
+    
+    .menu-content button i {
+      margin-right: 8px;
+      color: #4a6fc0;
+      font-size: 16px;
+    }
+    
+    .dark-mode .menu-content button i {
+      color: #7f8ff4;
+    }
+    
+    .menu-content button:hover {
+      background-color: #f8f9fa;
+      color: #4a6fc0;
+    }
+    
+    .dark-mode .menu-content button:hover {
+      background-color: #1a2a44;
+      color: #e0e0e0;
+    }
+    
+    .loser-message {
+      background: linear-gradient(135deg, #ffe6e6, #ffd6d6);
+      padding: 10px;
+      border-radius: 8px;
+      margin: 15px 0;
+      font-weight: bold;
+      animation: pulse 1.5s infinite;
+    }
+    
+    .dark-mode .loser-message {
+      background: linear-gradient(135deg, #c0392b, #a93226);
+    }
+    
+    .tab-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    
+    .tab {
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #e0e0e0, #d0d0d0);
+      color: #333;
+      border: none;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-size: 1rem;
+      margin: 0 5px;
+      transition: all 0.2s ease;
+    }
+    
+    .tab.active {
+      background: linear-gradient(135deg, #4a6fc0, #3a5ca9);
+      color: white;
+    }
+    
+    .dark-mode .tab {
+      background: linear-gradient(135deg, #1a2a44, #16213e);
+      color: #e0e0e0;
+    }
+    
+    .dark-mode .tab.active {
+      background: linear-gradient(135deg, #533483, #432c6b);
+    }
+    
+    .tab:hover {
+      background: linear-gradient(135deg, #d0d0d0, #c0c0c0);
+    }
+    
+    .dark-mode .tab:hover {
+      background: linear-gradient(135deg, #2a3b66, #223055);
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .tento-section {
+      margin: 15px 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #f8f9fa, #e8ecef);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: relative;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.1"><path d="M10 10h80v80H10z" fill="none" stroke="#4a6fc0" stroke-width="2"/><text x="50" y="55" font-size="40" text-anchor="middle" fill="#4a6fc0">🃏</text></svg>');
+      background-repeat: repeat;
+      animation: fadeIn 0.5s ease;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .dark-mode .tento-section {
+      background: linear-gradient(135deg, #0f3460, #0b2650);
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.1"><path d="M10 10h80v80H10z" fill="none" stroke="#7f8ff4" stroke-width="2"/><text x="50" y="55" font-size="40" text-anchor="middle" fill="#7f8ff4">🃏</text></svg>');
+    }
+
+    .score-display {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      max-width: 600px;
+      gap: 20px;
+    }
+
+    .team-score {
+      background: linear-gradient(135deg, #ffffff, #f0f0f5);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      width: 45%;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .dark-mode .team-score {
+      background: linear-gradient(135deg, #16213e, #0f3460);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .team-score:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .team-name {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #2c3e50;
+      text-transform: uppercase;
+      margin-bottom: 15px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .dark-mode .team-name {
+      color: #e0e0e0;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .player-selects {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .player-selects select {
+      padding: 10px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: #fff;
+      width: 100%;
+      transition: border-color 0.3s ease;
+    }
+
+    .dark-mode .player-selects select {
+      background: #1a1a2e;
+      color: #e0e0e0;
+      border-color: #533483;
+    }
+
+    .player-selects select:focus {
+      border-color: #4a6fc0;
+      box-shadow: 0 0 5px rgba(74, 111, 192, 0.5);
+      outline: none;
+    }
+
+    .dark-mode .player-selects select:focus {
+      border-color: #7f8ff4;
+    }
+
+    .score-value {
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: #e74c3c;
+      background: linear-gradient(135deg, #fff3f3, #ffebee);
+      padding: 10px 20px;
+      border-radius: 10px;
+      display: inline-block;
+      animation: fadeInUp 0.5s ease;
+      box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+    }
+
+    .dark-mode .score-value {
+      color: #ff6b6b;
+      background: linear-gradient(135deg, #2c1c1c, #3d2b2b);
+      box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+    }
+
+    .control-buttons {
+      display: grid;
+      grid-template-areas:
+        "plus1 plus3"
+        "minus1 minus3";
+      gap: 10px;
+      margin-top: 15px;
+      justify-content: center;
+    }
+
+    .control-btn {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      border: none;
+      padding: 12px 20px;
+      font-size: 1.1rem;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .control-btn.minus {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+
+    .control-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .control-btn.minus:hover {
+      background: linear-gradient(135deg, #c0392b, #a93226);
+    }
+
+    .control-btn.plus1 { grid-area: plus1; }
+    .control-btn.plus3 { grid-area: plus3; }
+    .control-btn.minus1 { grid-area: minus1; }
+    .control-btn.minus3 { grid-area: minus3; }
+
+    .reset-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .reset-btn {
+      background: linear-gradient(135deg, #f1c40f, #e67e22);
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      color: #fff;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: linear-gradient(135deg, #d35400, #e67e22);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(241, 196, 15, 0.3);
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="hamburger-menu">
+    <div class="menu-btn" id="menuBtn">
+      <i class="fas fa-bars"></i>
+    </div>
+    <div class="menu-content" id="menuContent">
+      <button onclick="showAddPlayerSection()">
+        <i class="fas fa-user-plus"></i> Adicionar Jogador
+      </button>
+      <button onclick="showRemovePlayerDialog()">
+        <i class="fas fa-user-times"></i> Remover Jogador
+      </button>
+      <button onclick="toggleHistory()" id="historyToggleButton">
+        <i class="fas fa-history"></i> Mostrar Histórico
+      </button>
+      <button onclick="toggleChart()" id="chartToggleButton">
+        <i class="fas fa-chart-bar"></i> Mostrar Gráfico
+      </button>
+      <button onclick="undoLastAction()">
+        <i class="fas fa-undo"></i> Desfazer Última Ação
+      </button>
+      <button onclick="resetScores()">
+        <i class="fas fa-sync-alt"></i> Resetar Pontuação
+      </button>
+      <button onclick="toggleTheme()">
+        <i class="fas fa-moon"></i> Tema Escuro
+      </button>
+      <button onclick="location.reload()">
+        <i class="fas fa-redo"></i> Recarregar
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="tab-container">
+      <button class="tab active" onclick="showTab('scoreTab')">Placar</button>
+      <button class="tab" onclick="showTab('tentoTab')">Tentos</button>
+    </div>
+    
+    <div id="scoreTab" class="tab-content active">
+      <h1 id="loserMessage" class="loser-message"></h1>
+      
+      <div class="add-player-section" id="addPlayerSection">
+        <input type="text" id="playerName" placeholder="Nome do jogador">
+        <button class="add-btn" onclick="addPlayer()">Adicionar Jogador</button>
+        <button class="cancel-btn" onclick="hideAddPlayerSection()">Cancelar</button>
+      </div>
+      
+      <div style="overflow-x: auto;">
+        <table id="scoreTable" style="width: 100%;">
+          <thead>
+            <tr>
+              <th>Jogador</th>
+              <th>Vitórias</th>
+              <th>Derrotas</th>
+              <th>Partidas</th>
+              <th>Pontos</th>
+            </tr>
+          </thead>
+          <tbody id="scoreBody"></tbody>
+        </table>
+      </div>
+      
+      <div id="historySection">
+        <h2>Histórico de Atualizações</h2>
+        <button class="cancel-btn" onclick="clearHistory()">Limpar Histórico</button>
+        <ul id="historyList"></ul>
+      </div>
+      
+      <div id="chartSection">
+        <h2>Gráfico de Desempenho</h2>
+        <canvas id="performanceChart"></canvas>
+      </div>
+    </div>
+    
+    <div id="tentoTab" class="tab-content">
+      <div class="tento-section">
+        <div class="score-display">
+          <div class="team-score">
+            <div class="team-name">Time 1</div>
+            <div class="player-selects">
+              <select id="team1Player1" onchange="updatePlayerSelects()"></select>
+              <select id="team1Player2" onchange="updatePlayerSelects()"></select>
+              <select id="team1Player3" onchange="updatePlayerSelects()"></select>
+            </div>
+            <div class="score-value" id="team1Score">0</div>
+            <div class="control-buttons">
+              <button class="control-btn plus plus1" onclick="updateScore('team1', 1)">+1</button>
+              <button class="control-btn plus plus3" onclick="updateScore('team1', 3)">+3</button>
+              <button class="control-btn minus minus1" onclick="updateScore('team1', -1)">-1</button>
+              <button class="control-btn minus minus3" onclick="updateScore('team1', -3)">-3</button>
+            </div>
+          </div>
+          <div class="team-score">
+            <div class="team-name">Time 2</div>
+            <div class="player-selects">
+              <select id="team2Player1" onchange="updatePlayerSelects()"></select>
+              <select id="team2Player2" onchange="updatePlayerSelects()"></select>
+              <select id="team2Player3" onchange="updatePlayerSelects()"></select>
+            </div>
+            <div class="score-value" id="team2Score">0</div>
+            <div class="control-buttons">
+              <button class="control-btn plus plus1" onclick="updateScore('team2', 1)">+1</button>
+              <button class="control-btn plus plus3" onclick="updateScore('team2', 3)">+3</button>
+              <button class="control-btn minus minus1" onclick="updateScore('team2', -1)">-1</button>
+              <button class="control-btn minus minus3" onclick="updateScore('team2', -3)">-3</button>
+            </div>
+          </div>
+        </div>
+        <button class="control-btn plus" onclick="endRound()">Finalizar Rodada</button>
+        <div class="reset-buttons">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXx5QVVvOccBlyDP8LwTMd8slKIR9mH5E",
+      authDomain: "placar-truco-5b3a9.firebaseapp.com",
+      databaseURL: "https://placar-truco-5b3a9-default-rtdb.firebaseio.com",
+      projectId: "placar-truco-5b3a9",
+      storageBucket: "placar-truco-5b3a9.appspot.com",
+      messagingSenderId: "609241694359",
+      appId: "1:609241694359:web:6cdee06427cff5346d69d2"
+    };
+
+    let players = [];
+    let stateHistory = [];
+    let chartInstance = null;
+    let team1Score = 0;
+    let team2Score = 0;
+
+    try {
+      firebase.initializeApp(firebaseConfig);
+      console.log('Firebase inicializado com sucesso');
+    } catch (error) {
+      console.error('Erro ao inicializar Firebase:', error);
+      showToast('Erro ao inicializar Firebase: ' + error.message, 'error');
+    }
+
+    const database = firebase.database();
+    const playersRef = database.ref('players');
+    const historyRef = database.ref('history');
+
+    const menuBtn = document.getElementById('menuBtn');
+    const menuContent = document.getElementById('menuContent');
+    const historyToggleButton = document.getElementById('historyToggleButton');
+    const chartToggleButton = document.getElementById('chartToggleButton');
+    
+    menuBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      menuContent.classList.toggle('show');
+    });
+    
+    document.addEventListener('click', function(e) {
+      if (!menuContent.contains(e.target) && e.target !== menuBtn) {
+        menuContent.classList.remove('show');
+      }
+    });
+
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.getElementById(tabId).classList.add('active');
+      document.querySelector(`.tab[onclick="showTab('${tabId}')"]`).classList.add('active');
+      if (tabId === 'tentoTab') {
+        populatePlayerSelects();
+      }
+    }
+
+    function showAddPlayerSection() {
+      menuContent.classList.remove('show');
+      document.getElementById('addPlayerSection').style.display = 'block';
+      document.getElementById('playerName').focus();
+    }
+    
+    function hideAddPlayerSection() {
+      document.getElementById('addPlayerSection').style.display = 'none';
+      document.getElementById('playerName').value = '';
+    }
+    
+    function showRemovePlayerDialog() {
+      menuContent.classList.remove('show');
+      if (players.length === 0) {
+        showToast('Não há jogadores para remover!', 'error');
+        return;
+      }
+      let playerList = players.map((player, index) => 
+        `${index + 1}. ${player.name}`).join('\n');
+      const playerIndex = prompt(`Qual jogador deseja remover?\n\n${playerList}\n\nDigite o número do jogador:`);
+      if (playerIndex === null) return;
+      const index = parseInt(playerIndex) - 1;
+      if (isNaN(index) || index < 0 || index >= players.length) {
+        showToast('Número de jogador inválido!', 'error');
+        return;
+      }
+      removePlayer(index);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      document.querySelector('#menuContent button[onclick="toggleTheme()"]').innerHTML = 
+        isDark ? '<i class="fas fa-sun"></i> Tema Claro' : '<i class="fas fa-moon"></i> Tema Escuro';
+      showToast(isDark ? 'Tema escuro ativado!' : 'Tema claro ativado!', 'success');
+      menuContent.classList.remove('show');
+      updateChart();
+    }
+
+    function toggleChart() {
+      const chartSection = document.getElementById('chartSection');
+      if (chartSection.style.display === 'none' || chartSection.style.display === '') {
+        chartSection.style.display = 'block';
+        chartToggleButton.innerHTML = '<i class="fas fa-chart-bar"></i> Ocultar Gráfico';
+        updateChart();
+      } else {
+        chartSection.style.display = 'none';
+        chartToggleButton.innerHTML = '<i class="fas fa-chart-bar"></i> Mostrar Gráfico';
+      }
+      menuContent.classList.remove('show');
+    }
+
+    function toggleHistory() {
+      const historySection = document.getElementById('historySection');
+      if (historySection.style.display === 'none' || historySection.style.display === '') {
+        historySection.style.display = 'block';
+        historyToggleButton.innerHTML = '<i class="fas fa-history"></i> Ocultar Histórico';
+      } else {
+        historySection.style.display = 'none';
+        historyToggleButton.innerHTML = '<i class="fas fa-history"></i> Mostrar Histórico';
+      }
+      menuContent.classList.remove('show');
+    }
+
+    playersRef.on('value', (snapshot) => {
+      try {
+        console.log('Dados recebidos do Firebase:', snapshot.val());
+        players = snapshot.val() || [];
+        if (!Array.isArray(players)) players = [];
+        updateTable();
+        if (document.getElementById('tentoTab').classList.contains('active')) {
+          populatePlayerSelects();
+        }
+      } catch (error) {
+        console.error('Erro ao processar dados do Firebase:', error);
+        showToast('Erro ao carregar jogadores: ' + error.message, 'error');
+      }
+    }, (error) => {
+      console.error('Erro ao ler dados do Firebase:', error);
+      showToast('Erro ao ler dados do Firebase: ' + error.message, 'error');
+    });
+
+    historyRef.limitToLast(50).on('value', (snapshot) => {
+      try {
+        console.log('Histórico recebido do Firebase:', snapshot.val());
+        const history = snapshot.val();
+        const historyList = document.getElementById('historyList');
+        historyList.innerHTML = '';
+        if (history) {
+          const historyArray = Object.entries(history).map(([id, entry]) => ({ id, ...entry }));
+          historyArray.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+          historyArray.forEach(({ id, action, timestamp }) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${action}</span><span>${timestamp}</span>`;
+            historyList.insertBefore(li, historyList.firstChild);
+          });
+        }
+      } catch (error) {
+        console.error('Erro ao processar histórico do Firebase:', error);
+        showToast('Erro ao carregar histórico: ' + error.message, 'error');
+      }
+    }, (error) => {
+      console.error('Erro ao ler histórico do Firebase:', error);
+      showToast('Erro ao ler histórico: ' + error.message, 'error');
+    });
+
+    function savePlayers(action) {
+      try {
+        stateHistory.push(JSON.parse(JSON.stringify(players)));
+        if (stateHistory.length > 10) stateHistory.shift();
+        playersRef.set(players).catch((error) => {
+          console.error('Erro ao salvar no Firebase:', error);
+          showToast('Erro ao salvar: ' + error.message, 'error');
+        });
+        if (action) {
+          historyRef.push({
+            action,
+            timestamp: new Date().toLocaleString('pt-BR')
+          }).catch((error) => {
+            console.error('Erro ao salvar histórico no Firebase:', error);
+            showToast('Erro ao salvar histórico: ' + error.message, 'error');
+          });
+        }
+      } catch (error) {
+        console.error('Erro ao salvar estado:', error);
+        showToast('Erro ao salvar estado: ' + error.message, 'error');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function addPlayer() {
+      console.log('Botão Adicionar Jogador clicado');
+      const nameInput = document.getElementById('playerName');
+      const name = nameInput.value.trim();
+      console.log('Nome digitado:', name);
+      if (!/^[a-zA-Z0-9\s]{1,20}$/.test(name)) {
+        showToast('Nome inválido! Use apenas letras, números e espaços (máx. 20 caracteres).', 'error');
+        return;
+      }
+      if (name && !players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        console.log('Adicionando jogador:', name);
+        players.push({ name, wins: 0, losses: 0 });
+        nameInput.value = '';
+        savePlayers(`Adicionado jogador: ${name}`);
+        showToast(`Jogador ${name} adicionado!`, 'success');
+        hideAddPlayerSection();
+      } else if (!name) {
+        showToast('Digite um nome válido!', 'error');
+      } else {
+        showToast('Jogador já existe!', 'error');
+      }
+    }
+
+    function addWin(index) {
+      console.log('Adicionando vitória para jogador', players[index].name);
+      const playerName = players[index].name;
+      players[index].wins += 1;
+      savePlayers(`Vitória para ${playerName}`);
+      showToast(`Vitória adicionada para ${playerName}!`, 'success');
+    }
+
+    function addLoss(index) {
+      console.log('Adicionando derrota para jogador', players[index].name);
+      const playerName = players[index].name;
+      players[index].losses += 1;
+      savePlayers(`Derrota para ${playerName}`);
+      showToast(`Derrota adicionada para ${playerName}!`, 'success');
+    }
+
+    function removePlayer(index) {
+      console.log('Removendo jogador:', players[index].name);
+      const playerName = players[index].name;
+      players.splice(index, 1);
+      savePlayers(`Removido jogador: ${playerName}`);
+      showToast(`Jogador ${playerName} removido!`, 'success');
+    }
+
+    function undoLastAction() {
+      if (stateHistory.length === 0) {
+        showToast('Nenhuma ação para desfazer!', 'error');
+        return;
+      }
+      try {
+        players = JSON.parse(JSON.stringify(stateHistory.pop()));
+        savePlayers('Última ação desfeita');
+        showToast('Última ação desfeita!', 'success');
+        menuContent.classList.remove('show');
+      } catch (error) {
+        console.error('Erro ao desfazer ação:', error);
+        showToast('Erro ao desfazer ação: ' + error.message, 'error');
+      }
+    }
+
+    function resetScores() {
+      menuContent.classList.remove('show');
+      if (confirm('Tem certeza que deseja resetar todas as pontuações?')) {
+        console.log('Resetando pontuações');
+        players = players.map(p => ({ name: p.name, wins: 0, losses: 0 }));
+        savePlayers('Pontuações resetadas');
+        showToast('Pontuações resetadas!', 'success');
+      }
+    }
+
+    function clearHistory() {
+      if (confirm('Tem certeza que deseja limpar o histórico?')) {
+        historyRef.remove().then(() => {
+          showToast('Histórico limpo!', 'success');
+        }).catch((error) => {
+          console.error('Erro ao limpar histórico:', error);
+          showToast('Erro ao limpar histórico: ' + error.message, 'error');
+        });
+      }
+    }
+
+    function updateScore(team, change) {
+      if (team === 'team1') {
+        if (team1Score + change >= 0 && team1Score + change <= 12) {
+          team1Score += change;
+          document.getElementById('team1Score').textContent = team1Score;
+          showToast(`Pontuação do Time 1 atualizada para ${team1Score}`, 'success');
+          if (team1Score >= 12) showChampionModal('Time 1');
+        } else if (team1Score + change > 12) {
+          showToast('Pontuação não pode exceder 12!', 'error');
+        }
+      } else if (team === 'team2') {
+        if (team2Score + change >= 0 && team2Score + change <= 12) {
+          team2Score += change;
+          document.getElementById('team2Score').textContent = team2Score;
+          showToast(`Pontuação do Time 2 atualizada para ${team2Score}`, 'success');
+          if (team2Score >= 12) showChampionModal('Team 2');
+        } else if (team2Score + change > 12) {
+          showToast('Pontuação não pode exceder 12!', 'error');
+        }
+      }
+    }
+
+    function callTruco() {
+      showToast('Truco chamado!', 'success');
+    }
+
+    function showChampionModal(winner) {
+      document.getElementById('championMessage').textContent = `🎉 ${winner} venceu com 12 pontos! 🎉`;
+      document.getElementById('championModal').style.display = 'flex';
+      setTimeout(closeChampionModal, 2000); // Hide after 2 seconds
+    }
+
+    function closeChampionModal() {
+      document.getElementById('championModal').style.display = 'none';
+      if (team1Score >= 12 || team2Score >= 12) {
+        endRound(true);
+        team1Score = 0;
+        team2Score = 0;
+        document.getElementById('team1Score').textContent = team1Score;
+        document.getElementById('team2Score').textContent = team2Score;
+      }
+    }
+
+    function updateChart() {
+      const ctx = document.getElementById('performanceChart').getContext('2d');
+      const isDarkMode = document.body.classList.contains('dark-mode');
+      const labels = players.map(p => p.name);
+      const points = players.map(p => p.wins - p.losses);
+      const backgroundColors = [
+        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+        '#FF9F40', '#E7E9ED', '#C9CBCF', '#7CB5EC', '#F7A35C'
+      ].slice(0, players.length);
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Pontos (Vitórias - Derrotas)',
+            data: points,
+            backgroundColor: backgroundColors,
+            borderColor: backgroundColors.map(color => color.replace('0.6', '')),
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1,
+                color: isDarkMode ? '#e0e0e0' : '#333'
+              },
+              grid: {
+                color: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
+              }
+            },
+            x: {
+              ticks: {
+                color: isDarkMode ? '#e0e0e0' : '#333'
+              },
+              grid: {
+                display: false
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: {
+                color: isDarkMode ? '#e0e0e0' : '#333'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateTable() {
+      console.log('Atualizando tabela com jogadores:', players);
+      const tbody = document.getElementById('scoreBody');
+      tbody.innerHTML = '';
+      
+      if (players.length === 0) {
+        const isSmallScreen = window.innerWidth <= 320;
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="${isSmallScreen ? 4 : 5}" style="text-align: center; padding: 20px;">Nenhum jogador adicionado ainda</td>`;
+        tbody.appendChild(row);
+        document.getElementById('chartSection').style.display = 'none';
+        chartToggleButton.innerHTML = '<i class="fas fa-chart-bar"></i> Mostrar Gráfico';
+        if (chartInstance) chartInstance.destroy();
+        return;
+      }
+      
+      let minPoints = Infinity;
+      let maxPoints = -Infinity;
+
+      players.forEach((player) => {
+        const points = player.wins - player.losses;
+        if (points < minPoints) minPoints = points;
+        if (points > maxPoints) maxPoints = points;
+      });
+
+      const allSamePoints = minPoints === maxPoints;
+
+      players.forEach((player, index) => {
+        const points = player.wins - player.losses;
+        let rowClass = '';
+        if (allSamePoints) {
+          rowClass = 'loser';
+        } else if (points === minPoints) {
+          rowClass = 'loser';
+        } else if (points === minPoints + 1) {
+          rowClass = 'warning';
+        } else {
+          rowClass = 'winner';
+        }
+
+        const row = document.createElement('tr');
+        row.className = rowClass;
+        const playerName = (allSamePoints || points === minPoints) ? 
+          `🔥 ${player.name} 🔥` : player.name;
+        
+        row.innerHTML = `
+          <td>${playerName}</td>
+          <td>
+            ${player.wins}
+            <button class="win-btn" onclick="addWin(${index})">Vitória</button>
+          </td>
+          <td>
+            ${player.losses}
+            <button class="loss-btn" onclick="addLoss(${index})">Derrota</button>
+          </td>
+          <td>${player.wins + player.losses}</td>
+          <td>${points}</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      const loserMessage = document.getElementById('loserMessage');
+      let losers = [];
+      
+      if (allSamePoints) {
+        losers = players.map(p => p.name);
+        loserMessage.textContent = ` Perdedores: ${losers.join(', ')} `;
+      } else {
+        losers = players.filter(p => (p.wins - p.losses) === minPoints).map(p => p.name);
+        loserMessage.textContent = ` Perdedores: ${losers.join(', ')} `;
+      }
+
+      if (document.getElementById('chartSection').style.display === 'block') {
+        updateChart();
+      }
+    }
+
+    function populatePlayerSelects() {
+      const selectIds = ['team1Player1', 'team1Player2', 'team1Player3', 'team2Player1', 'team2Player2', 'team2Player3'];
+      const selectedPlayers = new Set();
+
+      // Initialize with current selections
+      selectIds.forEach(id => {
+        const select = document.getElementById(id);
+        const currentValue = select.value;
+        if (currentValue !== '') {
+          selectedPlayers.add(parseInt(currentValue));
+          select.innerHTML = '<option value="">Selecione um jogador</option>';
+          const selectedPlayer = players.find((p, idx) => idx === parseInt(currentValue));
+          if (selectedPlayer) {
+            const option = document.createElement('option');
+            option.value = currentValue;
+            option.textContent = selectedPlayer.name;
+            option.selected = true;
+            select.appendChild(option);
+          }
+        } else {
+          select.innerHTML = '<option value="">Selecione um jogador</option>';
+        }
+      });
+
+      // Add remaining players
+      players.forEach((player, index) => {
+        if (!selectedPlayers.has(index)) {
+          selectIds.forEach(id => {
+            const select = document.getElementById(id);
+            if (!select.querySelector(`option[value="${index}"]`)) {
+              const option = document.createElement('option');
+              option.value = index;
+              option.textContent = player.name;
+              select.appendChild(option);
+            }
+          });
+        }
+      });
+    }
+
+    function updatePlayerSelects() {
+      const selectIds = ['team1Player1', 'team1Player2', 'team1Player3', 'team2Player1', 'team2Player2', 'team2Player3'];
+      const selectedPlayers = new Set();
+
+      // Collect all currently selected players
+      selectIds.forEach(id => {
+        const select = document.getElementById(id);
+        const value = select.value;
+        if (value !== '') {
+          selectedPlayers.add(parseInt(value));
+        }
+      });
+
+      // Repopulate all selects
+      selectIds.forEach(id => {
+        const select = document.getElementById(id);
+        const currentValue = select.value;
+        select.innerHTML = '<option value="">Selecione um jogador</option>';
+
+        players.forEach((player, index) => {
+          if (!selectedPlayers.has(index) || (currentValue === index.toString() && !Array.from(selectedPlayers).filter(p => p !== parseInt(currentValue)).includes(index))) {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = player.name;
+            if (index === parseInt(currentValue)) option.selected = true;
+            select.appendChild(option);
+          }
+        });
+
+        // Ensure the current selection is maintained if it still exists
+        if (currentValue !== '' && select.querySelector(`option[value="${currentValue}"]`)) {
+          select.value = currentValue;
+        } else if (currentValue !== '') {
+          select.value = ''; // Clear if the selected player is no longer available
+        }
+      });
+
+      const team1Players = [document.getElementById('team1Player1').value, document.getElementById('team1Player2').value, document.getElementById('team1Player3').value];
+      const team2Players = [document.getElementById('team2Player1').value, document.getElementById('team2Player2').value, document.getElementById('team2Player3').value];
+      const allPlayers = [...team1Players, ...team2Players].filter(p => p !== '');
+
+      if (new Set(allPlayers).size !== allPlayers.length) {
+        showToast('Não repita jogadores entre os times!', 'error');
+        return;
+      }
+
+      if (team1Players.filter(p => p !== '').length === 3 && team2Players.filter(p => p !== '').length === 3) {
+        document.querySelectorAll('.control-btn.plus').forEach(btn => btn.disabled = false);
+      } else {
+        document.querySelectorAll('.control-btn.plus').forEach(btn => btn.disabled = true);
+      }
+    }
+
+    function endRound(isChampion = false) {
+      const team1Players = [document.getElementById('team1Player1').value, document.getElementById('team1Player2').value, document.getElementById('team1Player3').value];
+      const team2Players = [document.getElementById('team2Player1').value, document.getElementById('team2Player2').value, document.getElementById('team2Player3').value];
+
+      if (team1Players.filter(p => p !== '').length !== 3 || team2Players.filter(p => p !== '').length !== 3) {
+        showToast('Selecione 3 jogadores para cada time!', 'error');
+        return;
+      }
+
+      const winner = team1Score >= 12 ? 'team1' : team2Score >= 12 ? 'team2' : null;
+      if (!isChampion && !winner) {
+        showToast('A partida deve chegar a 12 pontos para finalizar!', 'error');
+        return;
+      }
+
+      const winningTeam = winner || (team1Score > team2Score ? 'team1' : 'team2');
+      const losingTeam = winningTeam === 'team1' ? 'team2' : 'team1';
+
+      [team1Players, team2Players][winningTeam === 'team1' ? 0 : 1].forEach(index => {
+        if (index !== '') players[index].wins += 1;
+      });
+      [team1Players, team2Players][winningTeam === 'team1' ? 1 : 0].forEach(index => {
+        if (index !== '') players[index].losses += 1;
+      });
+
+      savePlayers(`Fim da rodada - Vencedor: ${winningTeam === 'team1' ? 'Time 1' : 'Time 2'}`);
+      updateTable();
+      if (!isChampion) {
+        team1Score = 0;
+        team2Score = 0;
+        document.getElementById('team1Score').textContent = team1Score;
+        document.getElementById('team2Score').textContent = team2Score;
+      }
+    }
+  </script>
+  <style>
+    @keyframes fadeInUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</body>
+</html>
